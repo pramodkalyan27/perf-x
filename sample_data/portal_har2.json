@@ -1,0 +1,113 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": { "name": "PTLC Synthetic Generator", "version": "1.0" },
+    "pages": [
+      { "id": "p1", "title": "Portal Landing", "startedDateTime": "2026-12-02T13:00:00.000Z" },
+      { "id": "p2", "title": "Dashboard", "startedDateTime": "2026-12-02T13:00:02.000Z" }
+    ],
+    "entries": [
+      {
+        "pageref": "p1",
+        "startedDateTime": "2026-12-02T13:00:00.000Z",
+        "_resourceType": "document",
+        "request": {
+          "method": "GET",
+          "url": "https://portal.example.org/",
+          "headers": [{ "name": "Accept", "value": "text/html" }],
+          "queryString": [],
+          "cookies": []
+        },
+        "response": {
+          "status": 200,
+          "headers": [
+            { "name": "Content-Type", "value": "text/html" },
+            { "name": "Set-Cookie", "value": "session_id=sid_beta_222; Path=/; HttpOnly" }
+          ],
+          "cookies": [{ "name": "session_id", "value": "sid_beta_222" }],
+          "content": { "mimeType": "text/html", "text": "<html><body>Welcome</body></html>" }
+        }
+      },
+      {
+        "pageref": "p1",
+        "startedDateTime": "2026-12-02T13:00:01.000Z",
+        "_resourceType": "document",
+        "request": {
+          "method": "POST",
+          "url": "https://portal.example.org/auth",
+          "headers": [
+            { "name": "Content-Type", "value": "application/x-www-form-urlencoded" },
+            { "name": "Cookie", "value": "session_id=sid_beta_222" }
+          ],
+          "queryString": [],
+          "cookies": [{ "name": "session_id", "value": "sid_beta_222" }],
+          "postData": {
+            "mimeType": "application/x-www-form-urlencoded",
+            "params": [
+              { "name": "username", "value": "user2" },
+              { "name": "password", "value": "secret2" }
+            ]
+          }
+        },
+        "response": {
+          "status": 302,
+          "headers": [
+            { "name": "Location", "value": "https://portal.example.org/dashboard?ticket=tkt_beta_22" }
+          ],
+          "cookies": [],
+          "redirectURL": "https://portal.example.org/dashboard?ticket=tkt_beta_22",
+          "content": { "mimeType": "text/html", "text": "" }
+        }
+      },
+      {
+        "pageref": "p2",
+        "startedDateTime": "2026-12-02T13:00:02.000Z",
+        "_resourceType": "document",
+        "request": {
+          "method": "GET",
+          "url": "https://portal.example.org/dashboard?ticket=tkt_beta_22",
+          "headers": [
+            { "name": "Cookie", "value": "session_id=sid_beta_222" }
+          ],
+          "queryString": [{ "name": "ticket", "value": "tkt_beta_22" }],
+          "cookies": [{ "name": "session_id", "value": "sid_beta_222" }]
+        },
+        "response": {
+          "status": 200,
+          "headers": [
+            { "name": "Content-Type", "value": "text/html" },
+            { "name": "X-Page-Nonce", "value": "nonce_beta_2" }
+          ],
+          "cookies": [],
+          "content": { "mimeType": "text/html", "text": "<html><body>Dashboard</body></html>" }
+        }
+      },
+      {
+        "pageref": "p2",
+        "startedDateTime": "2026-12-02T13:00:03.000Z",
+        "_resourceType": "xhr",
+        "request": {
+          "method": "POST",
+          "url": "https://portal.example.org/profile/update",
+          "headers": [
+            { "name": "Cookie", "value": "session_id=sid_beta_222" },
+            { "name": "X-Page-Nonce", "value": "nonce_beta_2" },
+            { "name": "Content-Type", "value": "application/x-www-form-urlencoded" }
+          ],
+          "queryString": [],
+          "cookies": [{ "name": "session_id", "value": "sid_beta_222" }],
+          "postData": {
+            "mimeType": "application/x-www-form-urlencoded",
+            "params": [{ "name": "display_name", "value": "User One" }]
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": [{ "name": "Content-Type", "value": "application/json" }],
+          "cookies": [],
+          "content": { "mimeType": "application/json", "text": "{\"saved\":true}" }
+        }
+      }
+    ]
+  }
+}

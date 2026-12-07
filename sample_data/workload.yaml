@@ -1,0 +1,27 @@
+preset: load
+users: 25
+ramp_up_sec: 30
+duration_sec: 300
+think_time_ms: 1000
+pacing_ms: 0
+target_tps: 0.0
+scenario_weights:
+  - name: T01_Login
+    weight_pct: 20.0
+  - name: T02_Catalog
+    weight_pct: 50.0
+  - name: T03_Cart_Checkout
+    weight_pct: 30.0
+default_sla:
+  p90_ms: 1000.0
+  p95_ms: 1500.0
+  max_error_pct: 1.0
+slas:
+  T01_Login:
+    p90_ms: 800.0
+    p95_ms: 1200.0
+    max_error_pct: 0.5
+  T03_Cart_Checkout:
+    p90_ms: 1200.0
+    p95_ms: 1800.0
+    max_error_pct: 1.0

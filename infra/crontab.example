@@ -1,0 +1,2 @@
+# Run nightly PTLC baseline check at 02:00 UTC
+0 2 * * * PTLC_SCHEDULED_EMAILS="perf-team@example.org" /opt/ptlc/infra/cron_baseline.sh >> /var/log/ptlc_cron.log 2>&1

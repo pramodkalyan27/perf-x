@@ -1,0 +1,130 @@
+name: Run Load Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "PTLC Run UUID"
+        required: true
+        type: string
+      jmx_path:
+        description: "Path to JMX file in repository (e.g. runs/2026-12-02_run-001/test_plan.jmx)"
+        required: true
+        type: string
+      workload_preset:
+        description: "Workload preset label"
+        required: false
+        default: "smoke"
+        type: string
+      callback_url:
+        description: "Optional PTLC API callback URL"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PTLC helper dependencies
+        run: python -m pip install --no-cache-dir pydantic pydantic-settings pyyaml
+
+      - name: Build JMeter Docker image
+        run: docker build -t ptlc-jmeter:5.6.3 ./jmeter
+
+      - name: Resolve run paths and workload flags
+        id: prep
+        run: |
+          RUN_DIR="$(dirname "${{ inputs.jmx_path }}")"
+          WORKLOAD_FILE="${RUN_DIR}/workload.yaml"
+          JMX_FILE="$(basename "${{ inputs.jmx_path }}")"
+          if [ -f "${WORKLOAD_FILE}" ]; then
+            J_FLAGS="$(python -m api.runners.sla_gate props --workload "${WORKLOAD_FILE}")"
+          else
+            J_FLAGS="-Jusers=2 -Jrampup=5 -Jloops=1 -Jscheduler=false"
+          fi
+          echo "run_dir=${RUN_DIR}" >> "$GITHUB_OUTPUT"
+          echo "workload_file=${WORKLOAD_FILE}" >> "$GITHUB_OUTPUT"
+          echo "jmx_file=${JMX_FILE}" >> "$GITHUB_OUTPUT"
+          echo "j_flags=${J_FLAGS}" >> "$GITHUB_OUTPUT"
+
+      - name: Run headless JMeter in Docker and generate HTML dashboard
+        run: |
+          mkdir -p results/html-report
+          cp -r "${{ steps.prep.outputs.run_dir }}"/* results/
+          docker run --rm \
+            -v "${{ github.workspace }}/results:/work" \
+            -w /work \
+            ptlc-jmeter:5.6.3 \
+            -n \
+            -t "${{ steps.prep.outputs.jmx_file }}" \
+            -l results.jtl \
+            -e -o html-report \
+            -Jjtl_path=results.jtl \
+            -Jcsv_path=testdata.csv \
+            ${{ steps.prep.outputs.j_flags }}
+
+      - name: Upload JTL, statistics.json, and HTML dashboard artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-results-${{ inputs.run_id }}
+          path: |
+            results/results.jtl
+            results/html-report/
+
+      - name: Callback PTLC API with results
+        if: always() && inputs.callback_url != ''
+        env:
+          PTLC_WEBHOOK_TOKEN: ${{ secrets.PTLC_WEBHOOK_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          stats_path = "results/html-report/statistics.json"
+          stats = json.load(open(stats_path)) if os.path.exists(stats_path) else None
+          jtl = open("results/results.jtl").read() if os.path.exists("results/results.jtl") else None
+          payload = {
+              "github_workflow_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_workflow_url": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              "statistics_json": stats,
+              "jtl_text": jtl,
+          }
+          req = urllib.request.Request(
+              "${{ inputs.callback_url }}",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "Content-Type": "application/json",
+                  "X-PTLC-Webhook-Token": os.environ.get("PTLC_WEBHOOK_TOKEN", ""),
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  print("Callback status:", resp.status)
+          except Exception as exc:
+              print("Callback warning:", exc)
+          PY
+
+      - name: Enforce SLA Performance Gate
+        run: |
+          if [ -f "${{ steps.prep.outputs.workload_file }}" ] && [ -f "results/html-report/statistics.json" ]; then
+            python -m api.runners.sla_gate gate \
+              --workload "${{ steps.prep.outputs.workload_file }}" \
+              --stats "results/html-report/statistics.json"
+          else
+            echo "Skipping SLA gate: missing workload.yaml or statistics.json"
+          fi

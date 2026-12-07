@@ -1,0 +1,38 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: ptlc-api
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:///./data/ptlc.db
+      LOCAL_ARTIFACT_DIR: ./data/artifacts
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    container_name: ptlc-ui
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  jmeter:
+    build:
+      context: ./jmeter
+      dockerfile: Dockerfile
+    image: ptlc-jmeter:5.6.3
+    profiles:
+      - tools

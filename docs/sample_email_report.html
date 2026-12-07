@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PTLC Performance Report - 2026-12-02_run-001</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #1f2937; margin: 0; padding: 24px; background: #f8fafc; }
+  .card { max-width: 920px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; }
+  h1 { margin-top: 0; font-size: 22px; color: #0f172a; }
+  h2 { font-size: 16px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-top: 24px; }
+  .meta-grid { display: table; width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  .meta-row { display: table-row; }
+  .meta-cell { display: table-cell; padding: 6px 10px; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+  .badge-pass { background: #dcfce7; color: #166534; }
+  .badge-fail { background: #fee2e2; color: #991b1b; }
+  .status-improved { background: #dcfce7; color: #166534; }
+  .status-same { background: #e0f2fe; color: #075985; }
+  .status-regressed { background: #fee2e2; color: #991b1b; }
+  .status-new { background: #fef3c7; color: #92400e; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+  th { background: #f1f5f9; color: #0f172a; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ai-box { background: #f8fafc; border-left: 4px solid #3b82f6; padding: 12px 16px; font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>PTLC Performance Report: 2026-12-02_run-001</h1>
+
+  <p>
+    <strong>SLA Gate:</strong>
+    
+      <span class="badge badge-pass">PASSED</span>
+    
+    &nbsp;&nbsp;
+    <strong>Comparison:</strong>
+    <span class="badge status-regressed">Regressed</span>
+  </p>
+
+  <h2>Run &amp; Workload Details</h2>
+  <div class="meta-grid">
+    <div class="meta-row">
+      <div class="meta-cell"><strong>Run Key:</strong> 2026-12-02_run-001</div>
+      <div class="meta-cell"><strong>Runner:</strong> jmeter_gha</div>
+      <div class="meta-cell"><strong>Baseline:</strong> 2026-12-01_run-004</div>
+    </div>
+    <div class="meta-row">
+      <div class="meta-cell"><strong>Preset:</strong> load</div>
+      <div class="meta-cell"><strong>Users / Ramp-up:</strong> 25 / 30s</div>
+      <div class="meta-cell"><strong>Duration / Loops:</strong> 300 | Think: 1000ms</div>
+    </div>
+  </div>
+
+  
+  <h2>AI Performance Summary</h2>
+  <div class="ai-box">T02_Catalog improved while T03_Cart_Checkout regressed to 690.0 ms p95.</div>
+  
+
+  <h2>Current vs Baseline Comparison</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Transaction</th>
+        <th class="num">Samples</th>
+        <th class="num">Avg (ms)</th>
+        <th class="num">p90 (ms)</th>
+        <th class="num">p95 (ms)</th>
+        <th class="num">Base p95</th>
+        <th class="num">p95 Δ%</th>
+        <th class="num">TPS</th>
+        <th class="num">Err %</th>
+        <th>Status</th>
+        <th>SLA</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>T01_Login</td>
+        <td class="num">50</td>
+        <td class="num">112.4</td>
+        <td class="num">160.0</td>
+        <td class="num">185.0</td>
+        <td class="num">180.0</td>
+        <td class="num">+2.8%</td>
+        <td class="num">8.00</td>
+        <td class="num">0.00%</td>
+        <td><span class="badge status-same">Same</span></td>
+        <td>
+          
+            <span class="badge badge-pass">PASS</span>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <td>T02_Catalog</td>
+        <td class="num">50</td>
+        <td class="num">95.2</td>
+        <td class="num">130.0</td>
+        <td class="num">150.0</td>
+        <td class="num">210.0</td>
+        <td class="num">-28.6%</td>
+        <td class="num">10.20</td>
+        <td class="num">0.00%</td>
+        <td><span class="badge status-improved">Improved</span></td>
+        <td>
+          
+            <span class="badge badge-pass">PASS</span>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <td>T03_Cart_Checkout</td>
+        <td class="num">50</td>
+        <td class="num">410.0</td>
+        <td class="num">590.0</td>
+        <td class="num">690.0</td>
+        <td class="num">510.0</td>
+        <td class="num">+35.3%</td>
+        <td class="num">3.20</td>
+        <td class="num">2.00%</td>
+        <td><span class="badge status-regressed">Regressed</span></td>
+        <td>
+          
+            <span class="badge badge-pass">PASS</span>
+          
+        </td>
+      </tr>
+      
+    </tbody>
+  </table>
+
+  <h2>Top 5 Slowest Transactions (by p95)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Transaction</th>
+        <th class="num">p95 (ms)</th>
+        <th class="num">p99 (ms)</th>
+        <th class="num">Max (ms)</th>
+        <th class="num">TPS</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>T03_Cart_Checkout</td>
+        <td class="num">690.0</td>
+        <td class="num">790.0</td>
+        <td class="num">820.0</td>
+        <td class="num">3.20</td>
+      </tr>
+      
+      <tr>
+        <td>T01_Login</td>
+        <td class="num">185.0</td>
+        <td class="num">220.0</td>
+        <td class="num">230.0</td>
+        <td class="num">8.00</td>
+      </tr>
+      
+      <tr>
+        <td>T02_Catalog</td>
+        <td class="num">150.0</td>
+        <td class="num">180.0</td>
+        <td class="num">190.0</td>
+        <td class="num">10.20</td>
+      </tr>
+      
+    </tbody>
+  </table>
+
+  <h2>Error Summary</h2>
+  
+  <table>
+    <thead>
+      <tr>
+        <th>Transaction</th>
+        <th class="num">Errors</th>
+        <th class="num">Samples</th>
+        <th class="num">Error %</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>T03_Cart_Checkout</td>
+        <td class="num">1</td>
+        <td class="num">50</td>
+        <td class="num">2.00%</td>
+      </tr>
+      
+    </tbody>
+  </table>
+  
+
+  <h2>Artifacts &amp; Links</h2>
+  <ul style="font-size:13px;">
+    
+    <li><strong>Execution Run:</strong> <a href="https://github.com/org/perf-repo/actions/runs/12345">https://github.com/org/perf-repo/actions/runs/12345</a></li>
+    
+    
+    <li><strong>HTML Dashboard:</strong> <a href="https://github.com/org/perf-repo/actions/runs/12345#artifacts">https://github.com/org/perf-repo/actions/runs/12345#artifacts</a></li>
+    
+    
+  </ul>
+</div>
+</body>
+</html>

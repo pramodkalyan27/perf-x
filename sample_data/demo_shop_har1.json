@@ -1,0 +1,223 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": { "name": "PTLC Synthetic Generator", "version": "1.0" },
+    "pages": [
+      { "id": "page_1", "title": "Login Page", "startedDateTime": "2026-12-02T10:00:00.000Z" },
+      { "id": "page_2", "title": "Catalog", "startedDateTime": "2026-12-02T10:00:03.000Z" },
+      { "id": "page_3", "title": "Cart & Checkout", "startedDateTime": "2026-12-02T10:00:06.000Z" }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-02T10:00:00.000Z",
+        "_resourceType": "document",
+        "request": {
+          "method": "GET",
+          "url": "https://demo-shop.example.org/login",
+          "headers": [{ "name": "Accept", "value": "text/html" }],
+          "queryString": [],
+          "cookies": []
+        },
+        "response": {
+          "status": 200,
+          "headers": [{ "name": "Content-Type", "value": "text/html" }],
+          "cookies": [],
+          "content": {
+            "mimeType": "text/html",
+            "text": "<html><body><form><input type=\"hidden\" name=\"csrf_token\" value=\"csrf_sess1_aaa\" /></form></body></html>"
+          }
+        }
+      },
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-02T10:00:00.200Z",
+        "_resourceType": "stylesheet",
+        "request": {
+          "method": "GET",
+          "url": "https://demo-shop.example.org/assets/app.css",
+          "headers": [],
+          "queryString": [],
+          "cookies": []
+        },
+        "response": {
+          "status": 200,
+          "headers": [{ "name": "Content-Type", "value": "text/css" }],
+          "cookies": [],
+          "content": { "mimeType": "text/css", "text": "body{margin:0}" }
+        }
+      },
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-02T10:00:00.300Z",
+        "_resourceType": "image",
+        "request": {
+          "method": "GET",
+          "url": "https://demo-shop.example.org/images/logo.png",
+          "headers": [],
+          "queryString": [],
+          "cookies": []
+        },
+        "response": {
+          "status": 200,
+          "headers": [{ "name": "Content-Type", "value": "image/png" }],
+          "cookies": [],
+          "content": { "mimeType": "image/png", "text": "" }
+        }
+      },
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-02T10:00:00.400Z",
+        "_resourceType": "xhr",
+        "request": {
+          "method": "POST",
+          "url": "https://www.google-analytics.com/g/collect?v=2",
+          "headers": [],
+          "queryString": [{ "name": "v", "value": "2" }],
+          "cookies": []
+        },
+        "response": {
+          "status": 204,
+          "headers": [],
+          "cookies": [],
+          "content": { "mimeType": "text/plain", "text": "" }
+        }
+      },
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-02T10:00:01.000Z",
+        "_resourceType": "fetch",
+        "request": {
+          "method": "POST",
+          "url": "https://demo-shop.example.org/oauth/token",
+          "headers": [
+            { "name": "Content-Type", "value": "application/x-www-form-urlencoded" }
+          ],
+          "queryString": [],
+          "cookies": [],
+          "postData": {
+            "mimeType": "application/x-www-form-urlencoded",
+            "params": [
+              { "name": "grant_type", "value": "password" },
+              { "name": "username", "value": "alice@example.org" },
+              { "name": "password", "value": "DemoPass1!" },
+              { "name": "csrf_token", "value": "csrf_sess1_aaa" }
+            ]
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": [{ "name": "Content-Type", "value": "application/json" }],
+          "cookies": [],
+          "content": {
+            "mimeType": "application/json",
+            "text": "{\"access_token\":\"tok_sess1_111\",\"refresh_token\":\"ref_sess1_111\",\"expires_in\":3600}"
+          }
+        }
+      },
+      {
+        "pageref": "page_2",
+        "startedDateTime": "2026-12-02T10:00:03.000Z",
+        "_resourceType": "fetch",
+        "request": {
+          "method": "GET",
+          "url": "https://demo-shop.example.org/api/catalog?category=books",
+          "headers": [
+            { "name": "Authorization", "value": "Bearer tok_sess1_111" },
+            { "name": "Accept", "value": "application/json" }
+          ],
+          "queryString": [{ "name": "category", "value": "books" }],
+          "cookies": []
+        },
+        "response": {
+          "status": 200,
+          "headers": [{ "name": "Content-Type", "value": "application/json" }],
+          "cookies": [],
+          "content": {
+            "mimeType": "application/json",
+            "text": "{\"items\":[{\"sku\":\"sku-101\",\"title\":\"Perf Engineering\"}]}"
+          }
+        }
+      },
+      {
+        "pageref": "page_3",
+        "startedDateTime": "2026-12-02T10:00:06.000Z",
+        "_resourceType": "fetch",
+        "request": {
+          "method": "POST",
+          "url": "https://demo-shop.example.org/api/carts",
+          "headers": [
+            { "name": "Authorization", "value": "Bearer tok_sess1_111" },
+            { "name": "Content-Type", "value": "application/json" }
+          ],
+          "queryString": [],
+          "cookies": [],
+          "postData": {
+            "mimeType": "application/json",
+            "text": "{\"sku\":\"sku-101\",\"qty\":1}"
+          }
+        },
+        "response": {
+          "status": 201,
+          "headers": [{ "name": "Content-Type", "value": "application/json" }],
+          "cookies": [],
+          "content": {
+            "mimeType": "application/json",
+            "text": "{\"cart\":{\"id\":\"884411\"}}"
+          }
+        }
+      },
+      {
+        "pageref": "page_3",
+        "startedDateTime": "2026-12-02T10:00:07.000Z",
+        "_resourceType": "fetch",
+        "request": {
+          "method": "GET",
+          "url": "https://demo-shop.example.org/api/carts/884411",
+          "headers": [
+            { "name": "Authorization", "value": "Bearer tok_sess1_111" }
+          ],
+          "queryString": [],
+          "cookies": []
+        },
+        "response": {
+          "status": 200,
+          "headers": [{ "name": "Content-Type", "value": "application/json" }],
+          "cookies": [],
+          "content": {
+            "mimeType": "application/json",
+            "text": "{\"id\":\"884411\",\"status\":\"OPEN\"}"
+          }
+        }
+      },
+      {
+        "pageref": "page_3",
+        "startedDateTime": "2026-12-02T10:00:08.000Z",
+        "_resourceType": "fetch",
+        "request": {
+          "method": "POST",
+          "url": "https://demo-shop.example.org/api/orders",
+          "headers": [
+            { "name": "Authorization", "value": "Bearer tok_sess1_111" },
+            { "name": "Content-Type", "value": "application/json" }
+          ],
+          "queryString": [],
+          "cookies": [],
+          "postData": {
+            "mimeType": "application/json",
+            "text": "{\"cartId\":\"884411\",\"clientTraceId\":\"trace-sess1-999\"}"
+          }
+        },
+        "response": {
+          "status": 201,
+          "headers": [{ "name": "Content-Type", "value": "application/json" }],
+          "cookies": [],
+          "content": {
+            "mimeType": "application/json",
+            "text": "{\"orderId\":\"ord-1001\",\"status\":\"CONFIRMED\"}"
+          }
+        }
+      }
+    ]
+  }
+}

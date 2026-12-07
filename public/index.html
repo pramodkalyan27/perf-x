@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PTLC Pipeline — Performance Test Lifecycle Automation</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">⚡</span>
+      <div>
+        <h1>PTLC Pipeline</h1>
+        <p class="subtitle">Automated Performance Test Lifecycle</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" id="navTabs">
+      <button class="tab-btn active" data-tab="new-run">New Run</button>
+      <button class="tab-btn" data-tab="history">Runs History</button>
+      <button class="tab-btn" data-tab="baselines">Baselines</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </nav>
+    <div class="health-pill" id="healthPill">Checking API...</div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: NEW RUN -->
+    <section id="tab-new-run" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2>1. Upload HAR Sessions &amp; Optional Mappings</h2>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="loadDemoShopBtn">Load Demo Shop HARs</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="loadPortalBtn">Load Portal HARs</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>HAR File 1 (Session A)</span>
+            <input type="file" id="har1Input" accept=".har,.json" />
+            <small id="har1Status" class="muted">No file selected</small>
+          </label>
+          <label class="field">
+            <span>HAR File 2 (Session B)</span>
+            <input type="file" id="har2Input" accept=".har,.json" />
+            <small id="har2Status" class="muted">No file selected</small>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>Transaction Grouping Mapping (optional YAML)</span>
+            <textarea id="groupingYaml" rows="4" placeholder="transactions:&#10;  - transaction_name: Login&#10;    url_pattern: '/login|/oauth/token'"></textarea>
+          </label>
+          <label class="field">
+            <span>Correlation Overrides (optional YAML)</span>
+            <textarea id="overridesYaml" rows="4" placeholder="ignore_fields:&#10;  - clientTraceId&#10;extra_rules: []"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>2. Workload Model</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="validateWorkloadBtn">Validate workload.yaml</button>
+        </div>
+        <div class="grid-5">
+          <label class="field">
+            <span>Preset</span>
+            <select id="presetSelect">
+              <option value="smoke">smoke</option>
+              <option value="load">load</option>
+              <option value="stress">stress</option>
+              <option value="soak">soak</option>
+              <option value="custom">custom</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Users</span>
+            <input type="number" id="wlUsers" min="1" max="50000" value="2" />
+          </label>
+          <label class="field">
+            <span>Ramp-up (s)</span>
+            <input type="number" id="wlRampup" min="0" max="86400" value="5" />
+          </label>
+          <label class="field">
+            <span>Stop Mode</span>
+            <select id="wlMode">
+              <option value="iterations">iterations</option>
+              <option value="duration_sec">duration_sec</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Duration (s) / Loops</span>
+            <input type="number" id="wlStopVal" min="1" max="604800" value="1" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>Think Time (ms)</span>
+            <input type="number" id="wlThinkMs" min="0" max="300000" value="500" />
+          </label>
+          <label class="field">
+            <span>workload.yaml (editable)</span>
+            <textarea id="workloadYaml" rows="5"></textarea>
+          </label>
+        </div>
+        <div id="workloadValidationMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. Runner, Baseline &amp; Notifications</h2>
+        <div class="grid-3">
+          <label class="field">
+            <span>Execution Runner</span>
+            <select id="runnerSelect">
+              <option value="jmeter_gha">JMeter on GitHub Actions</option>
+              <option value="blazemeter">BlazeMeter</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Baseline Mode</span>
+            <select id="baselineModeSelect">
+              <option value="last_successful">last_successful</option>
+              <option value="pinned">pinned</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Email Recipients (comma-separated)</span>
+            <input type="text" id="emailRecipients" placeholder="perf@example.org" />
+          </label>
+        </div>
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" id="prepareRunBtn">Prepare &amp; Review</button>
+          <span id="prepareStatusMsg" class="muted"></span>
+        </div>
+      </div>
+
+      <!-- REVIEW & TRACKER PANEL -->
+      <div id="reviewCard" class="card hidden">
+        <div class="card-header">
+          <h2 id="reviewTitle">Run Review</h2>
+          <div class="btn-group">
+            <a id="downloadJmxLink" class="btn btn-secondary btn-sm" download>Download JMX</a>
+            <button type="button" class="btn btn-primary btn-sm" id="confirmTriggerBtn">Confirm &amp; Trigger</button>
+            <button type="button" class="btn btn-danger btn-sm" id="cancelRunBtn">Cancel Run</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshRunBtn">Refresh Status</button>
+          </div>
+        </div>
+
+        <div class="tracker" id="pipelineTracker"></div>
+        <div id="uncorrelatedAlert" class="alert alert-warn hidden"></div>
+        <div id="triggerResultAlert" class="alert hidden"></div>
+
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab-btn active" data-sub="corr">Correlation Report</button>
+          <button type="button" class="sub-tab-btn" data-sub="std">Standardisation Report</button>
+        </div>
+        <pre id="corrReportPre" class="report-pre"></pre>
+        <pre id="stdReportPre" class="report-pre hidden"></pre>
+
+        <div class="manual-analyze">
+          <h3>Analyse JMeter Results Manually (Optional / Offline)</h3>
+          <div class="inline-row">
+            <input type="file" id="manualResultsInput" accept=".json,.jtl,.csv" />
+            <button type="button" class="btn btn-secondary btn-sm" id="manualAnalyzeBtn">Analyse Results</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RUNS HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Runs History</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshHistoryBtn">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table id="runsTable">
+            <thead>
+              <tr>
+                <th>Run Key</th>
+                <th>Status</th>
+                <th>Runner</th>
+                <th>Preset</th>
+                <th>SLA</th>
+                <th>Baseline</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="runDetailCard" class="card hidden">
+        <div class="card-header">
+          <h2 id="detailTitle">Run Details</h2>
+          <div class="btn-group">
+            <a id="detailJmxLink" class="btn btn-secondary btn-sm" download>Download JMX</a>
+            <a id="detailWfLink" class="btn btn-secondary btn-sm hidden" target="_blank" rel="noopener">GitHub Workflow</a>
+          </div>
+        </div>
+        <div id="detailMeta" class="meta-strip"></div>
+        <div id="detailMetricsWrap"></div>
+        <div id="detailComparisonsWrap"></div>
+        <div id="detailHtmlWrap" class="hidden">
+          <h3>HTML Report Preview</h3>
+          <iframe id="reportIframe" class="report-frame" sandbox="allow-same-origin"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BASELINES -->
+    <section id="tab-baselines" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Active Pinned Baseline</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshBaselinesBtn">Refresh</button>
+        </div>
+        <div id="pinnedBaselinesWrap"></div>
+      </div>
+      <div class="card">
+        <h2>Completed Runs Eligible to Pin</h2>
+        <div class="inline-row" style="margin-bottom: 12px;">
+          <input type="text" id="baselineLabelInput" placeholder="Optional baseline label (e.g. Release 1.0)" />
+        </div>
+        <div id="completedRunsWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Environment-Backed Settings</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshSettingsBtn">Refresh</button>
+        </div>
+        <p class="muted">Secrets live strictly in environment variables / Vercel Env / Key Vault and are never displayed in plain text.</p>
+        <div id="settingsGrid" class="grid-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

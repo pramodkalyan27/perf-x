@@ -1,0 +1,6 @@
+# Sample manual correlation overrides for PTLC Pipeline
+ignore_fields:
+  - client_timestamp
+ignore_values:
+  - "static-ignored-value"
+extra_rules: []
