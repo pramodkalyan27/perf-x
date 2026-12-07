@@ -12,6 +12,7 @@ from api.config import get_settings
 
 def normalize_database_url(url: str) -> str:
     """Normalize Postgres schemes for psycopg3 and handle Vercel read-only /tmp fallback."""
+    url = url.strip()
     if url.startswith("postgres://"):
         return "postgresql+psycopg://" + url.removeprefix("postgres://")
     if url.startswith("postgresql://"):

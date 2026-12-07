@@ -1,5 +1,6 @@
 """FastAPI application entrypoint for PTLC Pipeline."""
 
+import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -13,19 +14,29 @@ from api.logging_config import configure_logging
 from api.models import Base
 from api.routers import baselines, health, runs, workloads
 
+logger = logging.getLogger(__name__)
+
+
+def ensure_tables() -> None:
+    """Create database tables if needed without crashing app startup on DB errors."""
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Database schema initialization failed: %s", type(exc).__name__)
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings = get_settings()
     configure_logging(settings.log_level)
-    Base.metadata.create_all(bind=engine)
+    ensure_tables()
     yield
 
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
     if os.getenv("VERCEL") == "1":
-        Base.metadata.create_all(bind=engine)
+        ensure_tables()
 
     app = FastAPI(
         title="PTLC Pipeline API",
